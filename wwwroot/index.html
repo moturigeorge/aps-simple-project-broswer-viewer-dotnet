@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <link rel="icon" type="image/x-icon" href="https://cdn.autodesk.io/favicon.ico">
+    <link rel="stylesheet" href="https://developer.api.autodesk.com/modelderivative/v2/viewers/7.*/style.css">
+    <link rel="stylesheet" href="/main.css">
+    <title>Autodesk Platform Services: Simple Viewer</title>
+</head>
+
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="screen">
+        <div class="login-container">
+            <img class="logo" src="https://cdn.autodesk.io/logo/black/stacked.png" alt="Autodesk Platform Services">
+            <h1>APS Simple Viewer</h1>
+            <p>Browse and view your projects</p>
+            <a href="/api/auth/login" class="login-button">Login with Autodesk</a>
+        </div>
+    </div>
+
+    <!-- Main Application Screen -->
+    <div id="appScreen" class="screen" style="display: none;">
+        <!-- Top Navigation Bar -->
+        <div class="top-nav">
+            <div class="nav-left">
+                <img class="nav-logo" src="https://cdn.autodesk.io/logo/black/stacked.png" alt="APS">
+                <div class="nav-dropdown">
+                    <button class="dropdown-btn" id="adminBtn">Admin ▼</button>
+                    <div class="dropdown-menu" id="adminMenu" style="display: none;">
+                        <a href="#" id="adminSettingsLink">Settings</a>
+                        <a href="#" id="adminUsersLink">Manage Users</a>
+                    </div>
+                </div>
+                <div class="nav-dropdown">
+                    <button class="dropdown-btn" id="hubBtn">Select Hub ▼</button>
+                    <div class="dropdown-menu" id="hubMenu" style="display: none;"></div>
+                </div>
+                <div class="nav-dropdown" id="projectDropdownContainer" style="display: none;">
+                    <button class="dropdown-btn" id="projectBtn">Select Project ▼</button>
+                    <button class="dropdown-btn" id="backToHubBtn" title="Back to Hub">← Back</button>
+                    <div class="dropdown-menu" id="projectMenu" style="display: none;"></div>
+                </div>
+            </div>
+            <div class="nav-right">
+                <button id="signoutBtn" class="signout-button" title="Sign Out">Sign Out</button>
+            </div>
+        </div>
+
+        <!-- Main Content Container -->
+        <div class="main-container">
+            <!-- Sidebar Navigation -->
+            <div class="sidebar" id="sidebar">
+                <nav class="sidebar-nav" id="sidebarNav">
+                    <!-- Hub-level items -->
+                    <div id="hubNavItems">
+                        <a href="#" class="nav-item" data-action="projects">
+                            <span class="nav-icon">📁</span> Projects
+                        </a>
+                        <a href="#" class="nav-item" data-action="parameters">
+                            <span class="nav-icon">⚙️</span> Parameters
+                        </a>
+                        <a href="#" class="nav-item" data-action="webhooks">
+                            <span class="nav-icon">🔔</span> Webhooks
+                        </a>
+                        <a href="#" class="nav-item" data-action="buckets">
+                            <span class="nav-icon">🪣</span> Buckets
+                        </a>
+                    </div>
+
+                    <!-- Project-level items (hidden by default) -->
+                    <div id="projectNavItems" style="display: none;">
+                        <a href="#" class="nav-item" data-action="folders">
+                            <span class="nav-icon">📂</span> Folders & Files
+                        </a>
+                        <a href="#" class="nav-item" data-action="issues">
+                            <span class="nav-icon">⚠️</span> Issues
+                        </a>
+                        <a href="#" class="nav-item" data-action="forms">
+                            <span class="nav-icon">📋</span> Forms
+                        </a>
+                        <a href="#" class="nav-item" data-action="reviews">
+                            <span class="nav-icon">✅</span> Reviews
+                        </a>
+                        <a href="#" class="nav-item" data-action="sheets">
+                            <span class="nav-icon">📊</span> Sheets
+                        </a>
+                        <a href="#" class="nav-item" data-action="users">
+                            <span class="nav-icon">👥</span> Users
+                        </a>
+                    </div>
+                </nav>
+            </div>
+
+            <!-- Main Content Area -->
+            <div class="content-area">
+                <!-- Content Sections -->
+                <div class="content-section active" id="projectsSection">
+                    <div class="section-header">
+                        <h2>Projects</h2>
+                    </div>
+                    <ul id="projectsList" class="items-list"></ul>
+                </div>
+
+                <div class="content-section" id="foldersSection">
+                    <div class="section-header">
+                        <h2>Folders & Files</h2>
+                        <button class="btn-primary" id="createFolderBtn">+ New Folder</button>
+                    </div>
+                    <div id="foldersContainer">
+                        <ul id="foldersList" class="tree-view"></ul>
+                    </div>
+                </div>
+
+                <div class="content-section" id="filesSection">
+                    <div class="section-header">
+                        <h2>Files</h2>
+                    </div>
+                    <div id="filesContainer"></div>
+                </div>
+
+                <div class="content-section" id="issuesSection">
+                    <div class="section-header">
+                        <h2>Issues</h2>
+                        <button class="btn-primary" id="newIssueBtn">+ New Issue</button>
+                    </div>
+                    <ul id="issuesList" class="items-list"></ul>
+                </div>
+
+                <div class="content-section" id="formsSection">
+                    <div class="section-header">
+                        <h2>Forms</h2>
+                    </div>
+                    <ul id="formsList" class="items-list"></ul>
+                </div>
+
+                <div class="content-section" id="parametersSection">
+                    <div class="section-header">
+                        <h2>Account Parameters</h2>
+                    </div>
+                    <ul id="parametersList" class="items-list"></ul>
+                </div>
+
+                <div class="content-section" id="webhooksSection">
+                    <div class="section-header">
+                        <h2>Webhooks</h2>
+                        <button class="btn-primary" id="registerHooksBtn">Register Webhooks</button>
+                    </div>
+                    <div id="webhookConfig"></div>
+                    <ul id="hooksList" class="items-list"></ul>
+                </div>
+
+                <div class="content-section" id="bucketsSection">
+                    <div class="section-header">
+                        <h2>Buckets</h2>
+                        <button class="btn-primary" id="createBucketBtn">+ Create Bucket</button>
+                    </div>
+                    <ul id="bucketsList" class="items-list"></ul>
+                </div>
+
+                <div class="content-section" id="reviewsSection">
+                    <div class="section-header">
+                        <h2>Reviews</h2>
+                        <button class="btn-primary" id="createReviewBtn">+ Create Review</button>
+                    </div>
+                    <ul id="reviewsList" class="items-list"></ul>
+                </div>
+
+                <div class="content-section" id="sheetsSection">
+                    <div class="section-header">
+                        <h2>Sheets</h2>
+                    </div>
+                    <ul id="sheetsList" class="items-list"></ul>
+                </div>
+
+                <div class="content-section" id="usersSection">
+                    <div class="section-header">
+                        <h2>Users</h2>
+                        <button class="btn-primary" id="addUserBtn">+ Add User</button>
+                    </div>
+                    <ul id="usersList" class="items-list"></ul>
+                </div>
+
+                <!-- Viewer Section -->
+                <div class="content-section" id="viewerSection" style="display: none;">
+                    <div class="viewer-header">
+                        <button id="backToFilesBtn" class="btn-secondary">← Back to Folders</button>
+                    </div>
+                    <div id="preview" class="preview"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Overlay for notifications and modals -->
+        <div id="overlay" class="overlay">
+            <div id="loadingIndicator" class="loading-indicator" style="display: none;">
+                <div class="spinner"></div>
+                <p>Loading Model...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals (keep existing modals) -->
+    <div id="createBucketModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <h3>Create Bucket</h3>
+            <input type="text" id="bucketNameInput" placeholder="Bucket Name" class="form-input">
+            <div class="modal-buttons">
+                <button id="cancelBucketBtn" class="btn-secondary">Cancel</button>
+                <button id="confirmBucketBtn" class="btn-primary">Create</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="issueModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <h3 id="issueModalTitle">New Issue</h3>
+            <input type="hidden" id="issueId">
+            <label class="form-label">Title</label>
+            <input type="text" id="issueTitle" placeholder="Issue title" class="form-input">
+            <label class="form-label">Description</label>
+            <textarea id="issueDescription" placeholder="Description" class="form-input" rows="3"></textarea>
+            <label class="form-label" id="issueSubtypeLabel">Type</label>
+            <select id="issueSubtype" class="form-input"></select>
+            <label class="form-label">Status</label>
+            <select id="issueStatus" class="form-input">
+                <option value="open">Open</option>
+                <option value="pending">Pending</option>
+                <option value="in_review">In review</option>
+                <option value="closed">Closed</option>
+            </select>
+            <div class="modal-buttons">
+                <button id="cancelIssueBtn" class="btn-secondary">Cancel</button>
+                <button id="confirmIssueBtn" class="btn-primary">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="addUserModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <h3>Add Project User</h3>
+            <label class="form-label">Email</label>
+            <input type="email" id="addUserEmail" class="form-input" placeholder="user@example.com">
+            <label class="form-label">Request body (editable)</label>
+            <textarea id="addUserPayload" class="form-input" rows="8"></textarea>
+            <div class="modal-buttons">
+                <button id="cancelAddUserBtn" class="btn-secondary">Cancel</button>
+                <button id="confirmAddUserBtn" class="btn-primary">Add User</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="createReviewModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <h3>Create Review</h3>
+            <label class="form-label">Review Name</label>
+            <input type="text" id="reviewName" class="form-input" placeholder="e.g., 2nd Floor Design Review">
+            <label class="form-label">File URN (from file version)</label>
+            <input type="text" id="reviewFileUrn" class="form-input" placeholder="urn:adsk.wipprod:fs.file:vf.xxx">
+            <label class="form-label">Workflow</label>
+            <select id="reviewWorkflowId" class="form-input">
+                <option value="">Loading workflows...</option>
+            </select>
+            <label class="form-label">Notes</label>
+            <textarea id="reviewNotes" class="form-input" rows="3" placeholder="Review instructions..."></textarea>
+            <label class="form-label">Request body (optional JSON override)</label>
+            <textarea id="reviewPayload" class="form-input" rows="4" placeholder="{...}"></textarea>
+            <div class="modal-buttons">
+                <button id="cancelReviewBtn" class="btn-secondary">Cancel</button>
+                <button id="confirmReviewBtn" class="btn-primary">Create Review</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="createSubfolderModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <h3>Create Subfolder</h3>
+            <label class="form-label">Folder Name</label>
+            <input type="text" id="subfolderNameInput" class="form-input" placeholder="Enter folder name">
+            <div class="modal-buttons">
+                <button id="cancelSubfolderBtn" class="btn-secondary">Cancel</button>
+                <button id="confirmSubfolderBtn" class="btn-primary">Create</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="uploadFolderModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <h3>Upload File to Folder</h3>
+            <label class="form-label">Item Name (optional)</label>
+            <input type="text" id="uploadItemName" class="form-input" placeholder="Uses filename if empty">
+            <label class="form-label">File</label>
+            <input type="file" id="uploadFileInput" class="form-input">
+            <div class="modal-buttons">
+                <button id="cancelUploadBtn" class="btn-secondary">Cancel</button>
+                <button id="confirmUploadBtn" class="btn-primary">Upload</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Assistant Chat -->
+    <div id="aiChatWidget" class="ai-chat-widget">
+        <button id="aiChatToggle" class="ai-chat-toggle" title="AI Assistant">
+            <span class="ai-chat-icon">⚙️</span>
+        </button>
+        <div id="aiChatWindow" class="ai-chat-window" style="display: none;">
+            <div class="ai-chat-header">
+                <h3>AI Assistant</h3>
+                <button id="aiChatClose" class="ai-chat-close">×</button>
+            </div>
+            <div id="aiChatMessages" class="ai-chat-messages"></div>
+            <div class="ai-chat-input-area">
+                <input type="text" id="aiChatInput" class="ai-chat-input" placeholder="Ask me to manage projects, folders, files...">
+                <button id="aiChatSend" class="ai-chat-send">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://developer.api.autodesk.com/modelderivative/v2/viewers/7.*/viewer3D.js"></script>
+    <script src="/main.js"></script>
+</body>
+
+</html>
